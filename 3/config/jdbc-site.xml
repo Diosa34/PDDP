@@ -1,0 +1,21 @@
+<configuration>
+  <property>
+    <name>jdbc.driver</name>
+    <value>com.microsoft.sqlserver.jdbc.SQLServerDriver</value>
+  </property>
+
+  <property>
+    <name>jdbc.url</name>
+    <value>jdbc:sqlserver://mssql:1433;databaseName=master</value>
+  </property>
+
+  <property>
+    <name>jdbc.user</name>
+    <value>sa</value>
+  </property>
+
+  <property>
+    <name>jdbc.password</name>
+    <value>GreenPlum_P@ssw0rd123</value>
+  </property>
+</configuration>

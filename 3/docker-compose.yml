@@ -1,0 +1,99 @@
+services:
+  gp-master:
+    image: woblerr/greenplum:6.27.1-v0.6
+    container_name: gp-master
+    hostname: gp-master
+    environment:
+      - GREENPLUM_DEPLOYMENT=master
+      - GREENPLUM_PASSWORD=gpadmin
+      - GREENPLUM_PXF_ENABLE=true
+      - GREENPLUM_GPPERFMON_ENABLE=false
+      - GREENPLUM_DISKQUOTA_ENABLE=false
+      - GREENPLUM_WALG_ENABLE=false
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./gpdb_master_data:/data/master
+      - ./config/hostfile_gpinitsystem:/tmp/hostfile_gpinitsystem
+      - ./config/gpinitsystem_config:/tmp/gpinitsystem_config
+      - ./config/ssh/id_rsa:/home/gpadmin/.ssh/id_rsa
+      - ./config/ssh/id_rsa.pub:/home/gpadmin/.ssh/id_rsa.pub
+      - ./scripts:/scripts:ro
+      - ./config/jdbc-site.xml:/usr/local/pxf/conf/jdbc-site.xml:ro
+      - ./config/mssql-jdbc-13.4.0.jre11.jar:/usr/local/pxf/lib/mssql-jdbc.jar:ro
+    networks:
+      - gp-network
+    depends_on:
+      - mssql
+
+  gp-segment1:
+    image: woblerr/greenplum:6.27.1-v0.6
+    container_name: gp-segment1
+    hostname: sdw1
+    command: /start_gpdb.sh '00:primary' '01:primary'
+    environment:
+      - GREENPLUM_DEPLOYMENT=segment
+    volumes:
+      - gp_segment1_data:/data/master
+      - ./config/ssh/authorized_keys:/tmp/authorized_keys
+      - ./config/jdbc-site.xml:/usr/local/pxf/conf/jdbc-site.xml:ro
+      - ./config/mssql-jdbc-13.4.0.jre11.jar:/usr/local/pxf/lib/mssql-jdbc.jar:ro
+    networks:
+      - gp-network
+    depends_on:
+      - gp-master
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+  gp-segment2:
+    image: woblerr/greenplum:6.27.1-v0.6
+    container_name: gp-segment2
+    hostname: sdw2
+    command: /start_gpdb.sh '00:primary' '01:primary'
+    environment:
+      - GREENPLUM_DEPLOYMENT=segment
+    volumes:
+      - gp_segment2_data:/data/master
+      - ./config/ssh/authorized_keys:/tmp/authorized_keys
+      - ./config/jdbc-site.xml:/usr/local/pxf/conf/jdbc-site.xml:ro
+      - ./config/mssql-jdbc-13.4.0.jre11.jar:/usr/local/pxf/lib/mssql-jdbc.jar:ro
+    networks:
+      - gp-network
+    depends_on:
+      - gp-master
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G
+
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=GreenPlum_P@ssw0rd123
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+      - ./scripts:/scripts:ro
+      - ./data:/data:ro
+    networks:
+      - gp-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+
+networks:
+  gp-network:
+    driver: bridge
+
+volumes:
+  mssql_data:
+  gp_master_data:
+  gp_segment1_data:
+  gp_segment2_data:

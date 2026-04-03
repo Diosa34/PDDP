@@ -1,0 +1,12 @@
+ARRAY_NAME="Greenplum"
+DATABASE_NAME="gpadmin"
+SEG_PREFIX="gp"
+PORT_BASE=6000
+MASTER_HOSTNAME="gp-master"
+MASTER_DIRECTORY="/data/master"
+MASTER_PORT=5432
+TRUSTED_SHELL=ssh
+CHECK_POINT_SEGMENTS=8
+ENCODING=UNICODE
+MACHINE_LIST_FILE="/data/hostfile_gpinitsystem"
+declare -a DATA_DIRECTORY=(/data/00/primary)
